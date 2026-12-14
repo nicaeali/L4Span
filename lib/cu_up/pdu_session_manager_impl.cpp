@@ -89,6 +89,9 @@ pdu_session_manager_impl::pdu_session_manager_impl(ue_index_t                   
 {
 }
 
+/*!< nicaeali - Baseline code connects GTP-U directly to SDAP. The CU-UP allocates the N3 tunnel ID, creates the GTP-U tunnel and SDAP entity, connects the 
+adapters in both directions, and registers the tunnel with the receive demultiplexer. 
+*/
 pdu_session_setup_result pdu_session_manager_impl::setup_pdu_session(const e1ap_pdu_session_res_to_setup_item& session)
 {
   pdu_session_setup_result pdu_session_result = {};
@@ -133,6 +136,9 @@ pdu_session_setup_result pdu_session_manager_impl::setup_pdu_session(const e1ap_
   pdu_session_result.gtp_tunnel =
       up_transport_layer_info(transport_layer_address::create_from_string(n3_addr), new_session->local_teid);
 
+
+  /*!< nicaeali - L4Span replaces the direct data connections with GTP-U -> MARK -> SDAP for DL and the opposite for UL. 
+  */
   // Create SDAP entity
   // sdap_entity_creation_message sdap_msg = {ue_index, session.pdu_session_id, &new_session->sdap_to_gtpu_adapter};
   sdap_entity_creation_message sdap_msg = {ue_index, session.pdu_session_id, &new_session->sdap_to_mark_adapter};
@@ -218,6 +224,9 @@ pdu_session_setup_result pdu_session_manager_impl::setup_pdu_session(const e1ap_
   return pdu_session_result;
 }
 
+/*!< nicaeali - In the baseline, this processes the bearer and QoS flows supplied by control-plane setup. It installs the SDAP mapping and then creates 
+and connects per-DRB PDCP and F1-U. 
+*/
 drb_setup_result pdu_session_manager_impl::handle_drb_to_setup_item(pdu_session&                         new_session,
                                                                     const e1ap_drb_to_setup_item_ng_ran& drb_to_setup)
 {
